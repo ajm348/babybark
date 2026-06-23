@@ -38,6 +38,13 @@
 	div {
 		width: 100%
 	}
+
+	.fly {
+		position: absolute;
+		left: -100px;
+		top: -100px;
+		height: 60px;
+	}
 </style>
 <!-- The theme is BUGGY. This is pure, hand-made HTML. No LLMs here, folks.-->
 
@@ -141,12 +148,27 @@
 			}
 		}
 
+		const moveFlies = async () => {
+			const flies = document.getElementsByClassName('fly');
+			const width = window.innerWidth;
+			const height = window.innerHeight;
+			for (const fly of flies) {
+				console.log(fly);
+				fly.style.left = `${width * Math.random()}px`;
+				fly.style.top = `${height * Math.random()}px`;
+				fly.style.transform = `rotate(${360 * Math.random()}deg)`;
+				await sleep(40);
+			}
+		}
+
 		let cycles = 0;
 		const doWork = async () => {
 			while (true) {
+				await moveFlies();
 				cycles += 1
 				if (manifestoElement.style.display === "none" && cycles % 5 === 0) {
 					await disappearATF();
+					await moveFlies();
 					aboveTheFoldElement.style.display = "none";
 					manifestoElement.style.display = "block"
 					await appearManifestoHeader();
@@ -154,6 +176,7 @@
 				} else if (aboveTheFoldElement.style.display === "none" && cycles % 20 === 0) {
 					await disappearManifesto();
 					await disapperManifestoHeader();
+					await moveFlies();
 					manifestoElement.style.display = "none"
 					aboveTheFoldElement.style.display = "block";
 					await appearATF();
@@ -161,6 +184,7 @@
 				await sleep(1000);
 			}
 		}
+		await moveFlies();
 		await appearATF();
 		await doWork();
 
@@ -535,6 +559,16 @@
 				style="color: white">.</span>
 		</p>
 	</div>
+	<img class="fly" src="/static/fly.png" />
+	<img class="fly" src="/static/fly.png" />
+	<img class="fly" src="/static/fly.png" />
+	<img class="fly" src="/static/fly.png" />
+	<img class="fly" src="/static/fly.png" />
+	<img class="fly" src="/static/fly.png" />
+	<img class="fly" src="/static/fly.png" />
+	<img class="fly" src="/static/fly.png" />
+	<img class="fly" src="/static/fly.png" />
+	<img class="fly" src="/static/fly.png" />
 </body>
 
 </html>
