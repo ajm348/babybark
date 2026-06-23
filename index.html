@@ -150,8 +150,8 @@
 
 		const moveFlies = async () => {
 			const flies = document.getElementsByClassName('fly');
-			const width = window.innerWidth;
-			const height = window.innerHeight;
+			const width = window.innerWidth - 70;
+			const height = window.innerHeight - 70;
 			for (const fly of flies) {
 				console.log(fly);
 				fly.style.left = `${width * Math.random()}px`;
