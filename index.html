@@ -47,39 +47,90 @@
 		const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 		const manifestoElement = document.getElementById("manifesto");
-		console.log(manifestoElement.secondChild)
 
-		console.log([...manifestoElement.children[1].children])
 		const aboveTheFoldElement = document.getElementById("abovethefold");
-		console.log(aboveTheFoldElement)
 
 		const disappearManifesto = async () => {
-			let visible = [...manifestoElement.children[1].children].filter((x) => x.style.color != 'white');
-			while (visible.length > 1) {
+			let visible = [...manifestoElement.children[1].children].filter((x) => x.style.color !== 'white');
+			// there are some off by one errors here
+			while (visible.length > 0) {
 				let i = Math.floor(Math.random() * (visible.length - 1));
-				console.log(i)
-				console.log(visible)
 				while (i < visible.length) {
-					visible[i].style.color = 'white'
+					visible[i].style.color = 'white';
 					i += Math.floor(Math.random() * (visible.length));
 				}
-				visible = [...manifestoElement.children[1].children].filter((x) => x.style.color != 'white');
+				visible = [...manifestoElement.children[1].children].filter((x) => x.style.color !== 'white');
 				await sleep(10);
 			}
 		}
 
 		const appearManifesto = async () => {
 			let invisible = [...manifestoElement.children[1].children].filter((x) => x.style.color === 'white');
-			while (invisible.length > 1) {
+			// and here
+			while (invisible.length > 0) {
 				let i = Math.floor(Math.random() * (invisible.length - 1));
-				console.log('reappear', i)
-				console.log('reappear invisible', invisible)
 				while (i < invisible.length) {
-					invisible[i].style.color = 'black'
+					invisible[i].style.color = 'black';
 					i += Math.floor(Math.random() * (invisible.length));
 				}
 				invisible = [...manifestoElement.children[1].children].filter((x) => x.style.color === 'white');
 				await sleep(10);
+			}
+		}
+
+		const disapperManifestoHeader = async () => {
+			let visible = [...manifestoElement.children[0].children].filter((x) => x.style.color !== 'white');
+			let i = visible.length - 1;
+			while (i >= 0) {
+				visible[i].style.color = 'white';
+				i -= 1;
+				await sleep(100);
+			}
+		}
+
+		const appearManifestoHeader = async () => {
+			let invisible = [...manifestoElement.children[0].children].filter((x) => x.style.color === 'white');
+			let i = 0;
+			while (i < invisible.length) {
+				invisible[i].style.color = 'black';
+				i += 1;
+				await sleep(100);
+			}
+		}
+
+		const disappearATF = async () => {
+			let childElements = [...aboveTheFoldElement.children];
+			let listChildren = [...aboveTheFoldElement.children[5].children];
+			let i = listChildren.length - 1;
+			while (i >= 0) {
+				listChildren[i].style.display = 'none';
+				i -= 1;
+				await sleep(200);
+			}
+
+			let j = childElements.length - 1;
+			while (j >= 0) {
+				childElements[j].style.display = 'none';
+				j -= 1;
+				await sleep(200);
+			}
+		}
+
+		const appearATF = async () => {
+			let childElements = [...aboveTheFoldElement.children];
+			let listChildren = [...aboveTheFoldElement.children[5].children];
+			let i = 0;
+			while (i < childElements.length) {
+				childElements[i].style.display = 'block';
+				i += 1;
+				await sleep(200);
+			}
+			
+			let j = 0;
+			while (j < listChildren.length) {
+				listChildren[j].style.display = 'list-item';
+				j += 1;
+				await sleep(200);
 			}
 		}
 
@@ -88,17 +139,22 @@
 			while (true) {
 				cycles += 1
 				if (manifestoElement.style.display === "none" && cycles % 5 === 0) {
+					await disappearATF();
 					aboveTheFoldElement.style.display = "none";
 					manifestoElement.style.display = "block"
+					await appearManifestoHeader();
 					await appearManifesto();
 				} else if (aboveTheFoldElement.style.display === "none" && cycles % 10 === 0) {
 					await disappearManifesto();
+					await disapperManifestoHeader();
 					manifestoElement.style.display = "none"
 					aboveTheFoldElement.style.display = "block";
+					await appearATF();
 				}
 				await sleep(1000);
 			}
 		}
+		await appearATF();
 		await doWork();
 
 	</script>
@@ -107,169 +163,369 @@
 <body>
 	<title>Baby Bark</title>
 	<div id="abovethefold">
-		<h1>Baby Bark</h1>
-		<h2>A Map-and-Book Race</h2>
-		<h4>Saturday, July 18 2026</h4>
-		<h4>Gear West</h4>
+		<h1 style="display: none">Baby Bark</h1>
+		<h2 style="display: none">A Map-and-Book Race</h2>
+		<h4 style="display: none">Saturday, July 18 2026</h4>
+		<h4 style="display: none">Gear West</h4>
 
-		<h3>Schedule</h3>
-		<ul>
-			<li>
+		<h3 style="display: none">Schedule</h3>
+		<ul style="display: none">
+			<li style="display: none">
 				9:15am - Registration + bib pick-up begins
 			</li>
-			<li>
+			<li style="display: none">
 				10am - Store is unlocked, race starts
 			</li>
-			<li>
+			<li style="display: none">
 				5pm - Store is locked, race ends
 			</li>
 		</ul>
 	</div>
 	<div id="manifesto" style="display: none">
-		<h3>Manifesto</h3>
+		<h3><span style="color: white">M</span><span style="color: white">a</span><span
+				style="color: white">n</span><span style="color: white">i</span><span style="color: white">f</span><span
+				style="color: white">e</span><span style="color: white">s</span><span style="color: white">t</span><span
+				style="color: white">o</span></h3>
 
 		<p>
-			<span>I</span><span>'</span><span>m</span><span>
-			</span><span>s</span><span>o</span><span>r</span><span>r</span><span>y</span><span>
-			</span><span>y</span><span>o</span><span>u</span><span>
-			</span><span>h</span><span>a</span><span>v</span><span>e</span><span>
-			</span><span>h</span><span>e</span><span>a</span><span>r</span><span>d</span><span>
-			</span><span>o</span><span>f</span><span>
-			</span><span>t</span><span>h</span><span>i</span><span>s</span><span>
-			</span><span>e</span><span>v</span><span>e</span><span>n</span><span>t</span><span>.</span><span>
-			</span><span>T</span><span>h</span><span>e</span><span>r</span><span>e</span><span>
-			</span><span>w</span><span>i</span><span>l</span><span>l</span><span>
-			</span><span>b</span><span>e</span><span> </span><span>n</span><span>o</span><span>
-			</span><span>f</span><span>o</span><span>r</span><span>m</span><span>a</span><span>l</span><span>
-			</span><span>m</span><span>a</span><span>r</span><span>k</span><span>e</span><span>t</span><span>i</span><span>n</span><span>g</span><span>.</span><span>
-			</span><span>I</span><span>f</span><span> </span><span>y</span><span>o</span><span>u</span><span>
-			</span><span>w</span><span>i</span><span>s</span><span>h</span><span>
-			</span><span>t</span><span>o</span><span>
-			</span><span>r</span><span>e</span><span>c</span><span>e</span><span>i</span><span>v</span><span>e</span><span>
-			</span><span>a</span><span>
-			</span><span>n</span><span>u</span><span>m</span><span>b</span><span>e</span><span>r</span><span>
-			</span><span>a</span><span>n</span><span>d</span><span>
-			</span><span>m</span><span>a</span><span>p</span><span>(</span><span>s</span><span>)</span><span>,</span><span>
-			</span><span>y</span><span>o</span><span>u</span><span>
-			</span><span>w</span><span>i</span><span>l</span><span>l</span><span>
-			</span><span>b</span><span>e</span><span>
-			</span><span>r</span><span>e</span><span>q</span><span>u</span><span>i</span><span>r</span><span>e</span><span>d</span><span>
-			</span><span>t</span><span>o</span><span>
-			</span><span>g</span><span>i</span><span>v</span><span>e</span><span>
-			</span><span>S</span><span>p</span><span>e</span><span>e</span><span>d</span><span>y</span><span>
-			</span><span>a</span><span> </span><span>$</span><span>5</span><span>
-			</span><span>g</span><span>i</span><span>f</span><span>t</span><span>
-			</span><span>c</span><span>e</span><span>r</span><span>t</span><span>i</span><span>f</span><span>i</span><span>c</span><span>a</span><span>t</span><span>e</span><span>
-			</span><span>t</span><span>o</span><span> </span><span>a</span><span>
-			</span><span>b</span><span>u</span><span>s</span><span>i</span><span>n</span><span>e</span><span>s</span><span>s</span><span>
-			</span><span>o</span><span>f</span><span>
-			</span><span>y</span><span>o</span><span>u</span><span>r</span><span>
-			</span><span>c</span><span>h</span><span>o</span><span>i</span><span>c</span><span>e</span><span>.</span><span>
-			</span><span>G</span><span>i</span><span>f</span><span>t</span><span>
-			</span><span>c</span><span>e</span><span>r</span><span>t</span><span>i</span><span>f</span><span>i</span><span>c</span><span>a</span><span>t</span><span>e</span><span>s</span><span>
-			</span><span>c</span><span>a</span><span>n</span><span> </span><span>b</span><span>e</span><span>
-			</span><span>p</span><span>u</span><span>r</span><span>c</span><span>h</span><span>a</span><span>s</span><span>e</span><span>d</span><span>
-			</span><span>a</span><span>t</span><span>
-			</span><span>G</span><span>e</span><span>a</span><span>r</span><span>
-			</span><span>W</span><span>e</span><span>s</span><span>t</span><span>
-			</span><span>o</span><span>n</span><span> </span><span>t</span><span>h</span><span>e</span><span>
-			</span><span>d</span><span>a</span><span>y</span><span> </span><span>o</span><span>f</span><span>
-			</span><span>t</span><span>h</span><span>e</span><span>
-			</span><span>e</span><span>v</span><span>e</span><span>n</span><span>t</span><span>.</span><span>
-			</span><span>S</span><span>t</span><span>a</span><span>r</span><span>t</span><span>i</span><span>n</span><span>g</span><span>
-			</span><span>a</span><span>t</span><span>
-			</span><span>9</span><span>:</span><span>1</span><span>5</span><span>a</span><span>m</span><span>,</span><span>
-			</span><span>b</span><span>i</span><span>b</span><span>s</span><span>
-			</span><span>a</span><span>n</span><span>d</span><span>
-			</span><span>m</span><span>a</span><span>p</span><span>s</span><span>
-			</span><span>w</span><span>i</span><span>l</span><span>l</span><span>
-			</span><span>b</span><span>e</span><span>
-			</span><span>h</span><span>a</span><span>n</span><span>d</span><span>e</span><span>d</span><span>
-			</span><span>o</span><span>u</span><span>t</span><span>.</span><span>
-			</span><span>T</span><span>h</span><span>e</span><span>
-			</span><span>e</span><span>v</span><span>e</span><span>n</span><span>t</span><span>
-			</span><span>b</span><span>e</span><span>g</span><span>i</span><span>n</span><span>s</span><span>
-			</span><span>w</span><span>h</span><span>e</span><span>n</span><span>
-			</span><span>t</span><span>h</span><span>e</span><span>
-			</span><span>d</span><span>o</span><span>o</span><span>r</span><span>
-			</span><span>t</span><span>o</span><span>
-			</span><span>G</span><span>e</span><span>a</span><span>r</span><span>
-			</span><span>W</span><span>e</span><span>s</span><span>t</span><span>
-			</span><span>R</span><span>u</span><span>n</span><span> </span><span>i</span><span>s</span><span>
-			</span><span>u</span><span>n</span><span>l</span><span>o</span><span>c</span><span>k</span><span>e</span><span>d</span><span>,</span><span>
-			</span><span>a</span><span>n</span><span>d</span><span> </span><span>i</span><span>s</span><span>
-			</span><span>o</span><span>v</span><span>e</span><span>r</span><span>
-			</span><span>w</span><span>h</span><span>e</span><span>n</span><span>
-			</span><span>t</span><span>h</span><span>e</span><span>
-			</span><span>d</span><span>o</span><span>o</span><span>r</span><span>
-			</span><span>i</span><span>s</span><span>
-			</span><span>l</span><span>o</span><span>c</span><span>k</span><span>e</span><span>d</span><span>.</span><span>
-			</span><span>T</span><span>h</span><span>e</span><span>r</span><span>e</span><span>
-			</span><span>w</span><span>i</span><span>l</span><span>l</span><span>
-			</span><span>b</span><span>e</span><span>
-			</span><span>m</span><span>i</span><span>n</span><span>i</span><span>m</span><span>a</span><span>l</span><span>
-			</span><span>a</span><span>i</span><span>d</span><span> </span><span>o</span><span>n</span><span>
-			</span><span>c</span><span>o</span><span>u</span><span>r</span><span>s</span><span>e</span><span>-</span><span>
-			</span><span>2</span><span>
-			</span><span>w</span><span>a</span><span>t</span><span>e</span><span>r</span><span>
-			</span><span>j</span><span>u</span><span>g</span><span>s</span><span>.</span><span>
-			</span><span>T</span><span>h</span><span>e</span><span>
-			</span><span>c</span><span>o</span><span>u</span><span>r</span><span>s</span><span>e</span><span>
-			</span><span>i</span><span>s</span><span>
-			</span><span>a</span><span>b</span><span>o</span><span>u</span><span>t</span><span>
-			</span><span>2</span><span>0</span><span>
-			</span><span>m</span><span>i</span><span>l</span><span>e</span><span>s</span><span>
-			</span><span>l</span><span>o</span><span>n</span><span>g</span><span>
-			</span><span>a</span><span>n</span><span>d</span><span> </span><span>i</span><span>s</span><span>
-			</span><span>m</span><span>o</span><span>s</span><span>t</span><span>l</span><span>y</span><span>
-			</span><span>o</span><span>n</span><span>
-			</span><span>t</span><span>r</span><span>a</span><span>i</span><span>l</span><span>s</span><span>.</span><span>
-			</span><span>Y</span><span>o</span><span>u</span><span>
-			</span><span>w</span><span>i</span><span>l</span><span>l</span><span>
-			</span><span>t</span><span>a</span><span>k</span><span>e</span><span>
-			</span><span>t</span><span>h</span><span>e</span><span>
-			</span><span>p</span><span>a</span><span>g</span><span>e</span><span>
-			</span><span>f</span><span>r</span><span>o</span><span>m</span><span>
-			</span><span>b</span><span>o</span><span>o</span><span>k</span><span>s</span><span>
-			</span><span>a</span><span>l</span><span>o</span><span>n</span><span>g</span><span>
-			</span><span>t</span><span>h</span><span>e</span><span>
-			</span><span>r</span><span>o</span><span>u</span><span>t</span><span>e</span><span>
-			</span><span>t</span><span>h</span><span>a</span><span>t</span><span>
-			</span><span>c</span><span>o</span><span>r</span><span>r</span><span>e</span><span>s</span><span>p</span><span>o</span><span>n</span><span>d</span><span>s</span><span>
-			</span><span>t</span><span>o</span><span>
-			</span><span>y</span><span>o</span><span>u</span><span>r</span><span>
-			</span><span>b</span><span>i</span><span>b</span><span>.</span><span>
-			</span><span>I</span><span>t</span><span> </span><span>i</span><span>s</span><span>
-			</span><span>l</span><span>i</span><span>k</span><span>e</span><span>l</span><span>y</span><span>
-			</span><span>t</span><span>o</span><span> </span><span>b</span><span>e</span><span>
-			</span><span>h</span><span>i</span><span>g</span><span>h</span><span>
-			</span><span>f</span><span>l</span><span>y</span><span>
-			</span><span>s</span><span>e</span><span>a</span><span>s</span><span>o</span><span>n</span><span>.</span><span>
-			</span><span>A</span><span> </span><span>c</span><span>a</span><span>p</span><span>,</span><span>
-			</span><span>b</span><span>u</span><span>g</span><span>
-			</span><span>s</span><span>p</span><span>r</span><span>a</span><span>y</span><span>,</span><span>
-			</span><span>a</span><span>n</span><span>d</span><span>
-			</span><span>s</span><span>e</span><span>v</span><span>e</span><span>r</span><span>a</span><span>l</span><span>
-			</span><span>f</span><span>r</span><span>i</span><span>e</span><span>n</span><span>d</span><span>s</span><span>
-			</span><span>t</span><span>e</span><span>n</span><span>d</span><span>
-			</span><span>t</span><span>o</span><span>
-			</span><span>l</span><span>e</span><span>s</span><span>s</span><span>e</span><span>n</span><span>
-			</span><span>t</span><span>h</span><span>e</span><span>
-			</span><span>m</span><span>i</span><span>s</span><span>e</span><span>r</span><span>y</span><span>.</span><span>
-			</span><span>T</span><span>h</span><span>i</span><span>s</span><span>
-			</span><span>i</span><span>s</span><span> </span><span>i</span><span>n</span><span>
-			</span><span>n</span><span>o</span><span> </span><span>w</span><span>a</span><span>y</span><span>
-			</span><span>a</span><span>n</span><span>
-			</span><span>o</span><span>f</span><span>f</span><span>i</span><span>c</span><span>i</span><span>a</span><span>l</span><span>
-			</span><span>e</span><span>v</span><span>e</span><span>n</span><span>t</span><span>,</span><span>
-			</span><span>a</span><span>n</span><span>d</span><span> </span><span>i</span><span>s</span><span>
-			</span><span>b</span><span>r</span><span>o</span><span>u</span><span>g</span><span>h</span><span>t</span><span>
-			</span><span>t</span><span>o</span><span> </span><span>y</span><span>o</span><span>u</span><span>
-			</span><span>b</span><span>y</span><span>
-			</span><span>p</span><span>e</span><span>o</span><span>p</span><span>l</span><span>e</span><span>
-			</span><span>f</span><span>u</span><span>l</span><span>l</span><span>
-			</span><span>o</span><span>f</span><span> </span><span>b</span><span>a</span><span>d</span><span>
-			</span><span>i</span><span>d</span><span>e</span><span>a</span><span>s</span><span>.</span>
+			<span style="color: white">I</span><span style="color: white">'</span><span
+				style="color: white">m</span><span style="color: white">
+			</span><span style="color: white">s</span><span style="color: white">o</span><span
+				style="color: white">r</span><span style="color: white">r</span><span style="color: white">y</span><span
+				style="color: white">
+			</span><span style="color: white">y</span><span style="color: white">o</span><span
+				style="color: white">u</span><span style="color: white">
+			</span><span style="color: white">h</span><span style="color: white">a</span><span
+				style="color: white">v</span><span style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">h</span><span style="color: white">e</span><span
+				style="color: white">a</span><span style="color: white">r</span><span style="color: white">d</span><span
+				style="color: white">
+			</span><span style="color: white">o</span><span style="color: white">f</span><span style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">h</span><span
+				style="color: white">i</span><span style="color: white">s</span><span style="color: white">
+			</span><span style="color: white">e</span><span style="color: white">v</span><span
+				style="color: white">e</span><span style="color: white">n</span><span style="color: white">t</span><span
+				style="color: white">.</span><span style="color: white">
+			</span><span style="color: white">T</span><span style="color: white">h</span><span
+				style="color: white">e</span><span style="color: white">r</span><span style="color: white">e</span><span
+				style="color: white">
+			</span><span style="color: white">w</span><span style="color: white">i</span><span
+				style="color: white">l</span><span style="color: white">l</span><span style="color: white">
+			</span><span style="color: white">b</span><span style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">n</span><span style="color: white">o</span><span style="color: white">
+			</span><span style="color: white">f</span><span style="color: white">o</span><span
+				style="color: white">r</span><span style="color: white">m</span><span style="color: white">a</span><span
+				style="color: white">l</span><span style="color: white">
+			</span><span style="color: white">m</span><span style="color: white">a</span><span
+				style="color: white">r</span><span style="color: white">k</span><span style="color: white">e</span><span
+				style="color: white">t</span><span style="color: white">i</span><span style="color: white">n</span><span
+				style="color: white">g</span><span style="color: white">.</span><span style="color: white">
+			</span><span style="color: white">I</span><span style="color: white">f</span><span style="color: white">
+			</span><span style="color: white">y</span><span style="color: white">o</span><span
+				style="color: white">u</span><span style="color: white">
+			</span><span style="color: white">w</span><span style="color: white">i</span><span
+				style="color: white">s</span><span style="color: white">h</span><span style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">o</span><span style="color: white">
+			</span><span style="color: white">r</span><span style="color: white">e</span><span
+				style="color: white">c</span><span style="color: white">e</span><span style="color: white">i</span><span
+				style="color: white">v</span><span style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">a</span><span style="color: white">
+			</span><span style="color: white">n</span><span style="color: white">u</span><span
+				style="color: white">m</span><span style="color: white">b</span><span style="color: white">e</span><span
+				style="color: white">r</span><span style="color: white">
+			</span><span style="color: white">a</span><span style="color: white">n</span><span
+				style="color: white">d</span><span style="color: white">
+			</span><span style="color: white">m</span><span style="color: white">a</span><span
+				style="color: white">p</span><span style="color: white">(</span><span style="color: white">s</span><span
+				style="color: white">)</span><span style="color: white">,</span><span style="color: white">
+			</span><span style="color: white">y</span><span style="color: white">o</span><span
+				style="color: white">u</span><span style="color: white">
+			</span><span style="color: white">w</span><span style="color: white">i</span><span
+				style="color: white">l</span><span style="color: white">l</span><span style="color: white">
+			</span><span style="color: white">b</span><span style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">r</span><span style="color: white">e</span><span
+				style="color: white">q</span><span style="color: white">u</span><span style="color: white">i</span><span
+				style="color: white">r</span><span style="color: white">e</span><span style="color: white">d</span><span
+				style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">o</span><span style="color: white">
+			</span><span style="color: white">g</span><span style="color: white">i</span><span
+				style="color: white">v</span><span style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">S</span><span style="color: white">p</span><span
+				style="color: white">e</span><span style="color: white">e</span><span style="color: white">d</span><span
+				style="color: white">y</span><span style="color: white">
+			</span><span style="color: white">a</span><span style="color: white"> </span><span
+				style="color: white">$</span><span style="color: white">5</span><span style="color: white">
+			</span><span style="color: white">g</span><span style="color: white">i</span><span
+				style="color: white">f</span><span style="color: white">t</span><span style="color: white">
+			</span><span style="color: white">c</span><span style="color: white">e</span><span
+				style="color: white">r</span><span style="color: white">t</span><span style="color: white">i</span><span
+				style="color: white">f</span><span style="color: white">i</span><span style="color: white">c</span><span
+				style="color: white">a</span><span style="color: white">t</span><span style="color: white">e</span><span
+				style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">o</span><span style="color: white">
+			</span><span style="color: white">a</span><span style="color: white">
+			</span><span style="color: white">b</span><span style="color: white">u</span><span
+				style="color: white">s</span><span style="color: white">i</span><span style="color: white">n</span><span
+				style="color: white">e</span><span style="color: white">s</span><span style="color: white">s</span><span
+				style="color: white">
+			</span><span style="color: white">o</span><span style="color: white">f</span><span style="color: white">
+			</span><span style="color: white">y</span><span style="color: white">o</span><span
+				style="color: white">u</span><span style="color: white">r</span><span style="color: white">
+			</span><span style="color: white">c</span><span style="color: white">h</span><span
+				style="color: white">o</span><span style="color: white">i</span><span style="color: white">c</span><span
+				style="color: white">e</span><span style="color: white">.</span><span style="color: white">
+			</span><span style="color: white">G</span><span style="color: white">i</span><span
+				style="color: white">f</span><span style="color: white">t</span><span style="color: white">
+			</span><span style="color: white">c</span><span style="color: white">e</span><span
+				style="color: white">r</span><span style="color: white">t</span><span style="color: white">i</span><span
+				style="color: white">f</span><span style="color: white">i</span><span style="color: white">c</span><span
+				style="color: white">a</span><span style="color: white">t</span><span style="color: white">e</span><span
+				style="color: white">s</span><span style="color: white">
+			</span><span style="color: white">c</span><span style="color: white">a</span><span
+				style="color: white">n</span><span style="color: white"> </span><span style="color: white">b</span><span
+				style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">p</span><span style="color: white">u</span><span
+				style="color: white">r</span><span style="color: white">c</span><span style="color: white">h</span><span
+				style="color: white">a</span><span style="color: white">s</span><span style="color: white">e</span><span
+				style="color: white">d</span><span style="color: white">
+			</span><span style="color: white">a</span><span style="color: white">t</span><span style="color: white">
+			</span><span style="color: white">G</span><span style="color: white">e</span><span
+				style="color: white">a</span><span style="color: white">r</span><span style="color: white">
+			</span><span style="color: white">W</span><span style="color: white">e</span><span
+				style="color: white">s</span><span style="color: white">t</span><span style="color: white">
+			</span><span style="color: white">o</span><span style="color: white">n</span><span style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">h</span><span
+				style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">d</span><span style="color: white">a</span><span
+				style="color: white">y</span><span style="color: white"> </span><span style="color: white">o</span><span
+				style="color: white">f</span><span style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">h</span><span
+				style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">e</span><span style="color: white">v</span><span
+				style="color: white">e</span><span style="color: white">n</span><span style="color: white">t</span><span
+				style="color: white">.</span><span style="color: white">
+			</span><span style="color: white">S</span><span style="color: white">t</span><span
+				style="color: white">a</span><span style="color: white">r</span><span style="color: white">t</span><span
+				style="color: white">i</span><span style="color: white">n</span><span style="color: white">g</span><span
+				style="color: white">
+			</span><span style="color: white">a</span><span style="color: white">t</span><span style="color: white">
+			</span><span style="color: white">9</span><span style="color: white">:</span><span
+				style="color: white">1</span><span style="color: white">5</span><span style="color: white">a</span><span
+				style="color: white">m</span><span style="color: white">,</span><span style="color: white">
+			</span><span style="color: white">b</span><span style="color: white">i</span><span
+				style="color: white">b</span><span style="color: white">s</span><span style="color: white">
+			</span><span style="color: white">a</span><span style="color: white">n</span><span
+				style="color: white">d</span><span style="color: white">
+			</span><span style="color: white">m</span><span style="color: white">a</span><span
+				style="color: white">p</span><span style="color: white">s</span><span style="color: white">
+			</span><span style="color: white">w</span><span style="color: white">i</span><span
+				style="color: white">l</span><span style="color: white">l</span><span style="color: white">
+			</span><span style="color: white">b</span><span style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">h</span><span style="color: white">a</span><span
+				style="color: white">n</span><span style="color: white">d</span><span style="color: white">e</span><span
+				style="color: white">d</span><span style="color: white">
+			</span><span style="color: white">o</span><span style="color: white">u</span><span
+				style="color: white">t</span><span style="color: white">.</span><span style="color: white">
+			</span><span style="color: white">T</span><span style="color: white">h</span><span
+				style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">e</span><span style="color: white">v</span><span
+				style="color: white">e</span><span style="color: white">n</span><span style="color: white">t</span><span
+				style="color: white">
+			</span><span style="color: white">b</span><span style="color: white">e</span><span
+				style="color: white">g</span><span style="color: white">i</span><span style="color: white">n</span><span
+				style="color: white">s</span><span style="color: white">
+			</span><span style="color: white">w</span><span style="color: white">h</span><span
+				style="color: white">e</span><span style="color: white">n</span><span style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">h</span><span
+				style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">d</span><span style="color: white">o</span><span
+				style="color: white">o</span><span style="color: white">r</span><span style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">o</span><span style="color: white">
+			</span><span style="color: white">G</span><span style="color: white">e</span><span
+				style="color: white">a</span><span style="color: white">r</span><span style="color: white">
+			</span><span style="color: white">W</span><span style="color: white">e</span><span
+				style="color: white">s</span><span style="color: white">t</span><span style="color: white">
+			</span><span style="color: white">R</span><span style="color: white">u</span><span
+				style="color: white">n</span><span style="color: white"> </span><span style="color: white">i</span><span
+				style="color: white">s</span><span style="color: white">
+			</span><span style="color: white">u</span><span style="color: white">n</span><span
+				style="color: white">l</span><span style="color: white">o</span><span style="color: white">c</span><span
+				style="color: white">k</span><span style="color: white">e</span><span style="color: white">d</span><span
+				style="color: white">,</span><span style="color: white">
+			</span><span style="color: white">a</span><span style="color: white">n</span><span
+				style="color: white">d</span><span style="color: white"> </span><span style="color: white">i</span><span
+				style="color: white">s</span><span style="color: white">
+			</span><span style="color: white">o</span><span style="color: white">v</span><span
+				style="color: white">e</span><span style="color: white">r</span><span style="color: white">
+			</span><span style="color: white">w</span><span style="color: white">h</span><span
+				style="color: white">e</span><span style="color: white">n</span><span style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">h</span><span
+				style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">d</span><span style="color: white">o</span><span
+				style="color: white">o</span><span style="color: white">r</span><span style="color: white">
+			</span><span style="color: white">i</span><span style="color: white">s</span><span style="color: white">
+			</span><span style="color: white">l</span><span style="color: white">o</span><span
+				style="color: white">c</span><span style="color: white">k</span><span style="color: white">e</span><span
+				style="color: white">d</span><span style="color: white">.</span><span style="color: white">
+			</span><span style="color: white">T</span><span style="color: white">h</span><span
+				style="color: white">e</span><span style="color: white">r</span><span style="color: white">e</span><span
+				style="color: white">
+			</span><span style="color: white">w</span><span style="color: white">i</span><span
+				style="color: white">l</span><span style="color: white">l</span><span style="color: white">
+			</span><span style="color: white">b</span><span style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">m</span><span style="color: white">i</span><span
+				style="color: white">n</span><span style="color: white">i</span><span style="color: white">m</span><span
+				style="color: white">a</span><span style="color: white">l</span><span style="color: white">
+			</span><span style="color: white">a</span><span style="color: white">i</span><span
+				style="color: white">d</span><span style="color: white"> </span><span style="color: white">o</span><span
+				style="color: white">n</span><span style="color: white">
+			</span><span style="color: white">c</span><span style="color: white">o</span><span
+				style="color: white">u</span><span style="color: white">r</span><span style="color: white">s</span><span
+				style="color: white">e</span><span style="color: white">-</span><span style="color: white">
+			</span><span style="color: white">2</span><span style="color: white">
+			</span><span style="color: white">w</span><span style="color: white">a</span><span
+				style="color: white">t</span><span style="color: white">e</span><span style="color: white">r</span><span
+				style="color: white">
+			</span><span style="color: white">j</span><span style="color: white">u</span><span
+				style="color: white">g</span><span style="color: white">s</span><span style="color: white">.</span><span
+				style="color: white">
+			</span><span style="color: white">T</span><span style="color: white">h</span><span
+				style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">c</span><span style="color: white">o</span><span
+				style="color: white">u</span><span style="color: white">r</span><span style="color: white">s</span><span
+				style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">i</span><span style="color: white">s</span><span style="color: white">
+			</span><span style="color: white">a</span><span style="color: white">b</span><span
+				style="color: white">o</span><span style="color: white">u</span><span style="color: white">t</span><span
+				style="color: white">
+			</span><span style="color: white">2</span><span style="color: white">0</span><span style="color: white">
+			</span><span style="color: white">m</span><span style="color: white">i</span><span
+				style="color: white">l</span><span style="color: white">e</span><span style="color: white">s</span><span
+				style="color: white">
+			</span><span style="color: white">l</span><span style="color: white">o</span><span
+				style="color: white">n</span><span style="color: white">g</span><span style="color: white">
+			</span><span style="color: white">a</span><span style="color: white">n</span><span
+				style="color: white">d</span><span style="color: white"> </span><span style="color: white">i</span><span
+				style="color: white">s</span><span style="color: white">
+			</span><span style="color: white">m</span><span style="color: white">o</span><span
+				style="color: white">s</span><span style="color: white">t</span><span style="color: white">l</span><span
+				style="color: white">y</span><span style="color: white">
+			</span><span style="color: white">o</span><span style="color: white">n</span><span style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">r</span><span
+				style="color: white">a</span><span style="color: white">i</span><span style="color: white">l</span><span
+				style="color: white">s</span><span style="color: white">.</span><span style="color: white">
+			</span><span style="color: white">Y</span><span style="color: white">o</span><span
+				style="color: white">u</span><span style="color: white">
+			</span><span style="color: white">w</span><span style="color: white">i</span><span
+				style="color: white">l</span><span style="color: white">l</span><span style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">a</span><span
+				style="color: white">k</span><span style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">h</span><span
+				style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">p</span><span style="color: white">a</span><span
+				style="color: white">g</span><span style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">f</span><span style="color: white">r</span><span
+				style="color: white">o</span><span style="color: white">m</span><span style="color: white">
+			</span><span style="color: white">b</span><span style="color: white">o</span><span
+				style="color: white">o</span><span style="color: white">k</span><span style="color: white">s</span><span
+				style="color: white">
+			</span><span style="color: white">a</span><span style="color: white">l</span><span
+				style="color: white">o</span><span style="color: white">n</span><span style="color: white">g</span><span
+				style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">h</span><span
+				style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">r</span><span style="color: white">o</span><span
+				style="color: white">u</span><span style="color: white">t</span><span style="color: white">e</span><span
+				style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">h</span><span
+				style="color: white">a</span><span style="color: white">t</span><span style="color: white">
+			</span><span style="color: white">c</span><span style="color: white">o</span><span
+				style="color: white">r</span><span style="color: white">r</span><span style="color: white">e</span><span
+				style="color: white">s</span><span style="color: white">p</span><span style="color: white">o</span><span
+				style="color: white">n</span><span style="color: white">d</span><span style="color: white">s</span><span
+				style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">o</span><span style="color: white">
+			</span><span style="color: white">y</span><span style="color: white">o</span><span
+				style="color: white">u</span><span style="color: white">r</span><span style="color: white">
+			</span><span style="color: white">b</span><span style="color: white">i</span><span
+				style="color: white">b</span><span style="color: white">.</span><span style="color: white">
+			</span><span style="color: white">I</span><span style="color: white">t</span><span style="color: white">
+			</span><span style="color: white">i</span><span style="color: white">s</span><span style="color: white">
+			</span><span style="color: white">l</span><span style="color: white">i</span><span
+				style="color: white">k</span><span style="color: white">e</span><span style="color: white">l</span><span
+				style="color: white">y</span><span style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">o</span><span style="color: white">
+			</span><span style="color: white">b</span><span style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">h</span><span style="color: white">i</span><span
+				style="color: white">g</span><span style="color: white">h</span><span style="color: white">
+			</span><span style="color: white">f</span><span style="color: white">l</span><span
+				style="color: white">y</span><span style="color: white">
+			</span><span style="color: white">s</span><span style="color: white">e</span><span
+				style="color: white">a</span><span style="color: white">s</span><span style="color: white">o</span><span
+				style="color: white">n</span><span style="color: white">.</span><span style="color: white">
+			</span><span style="color: white">A</span><span style="color: white"> </span><span
+				style="color: white">c</span><span style="color: white">a</span><span style="color: white">p</span><span
+				style="color: white">,</span><span style="color: white">
+			</span><span style="color: white">b</span><span style="color: white">u</span><span
+				style="color: white">g</span><span style="color: white">
+			</span><span style="color: white">s</span><span style="color: white">p</span><span
+				style="color: white">r</span><span style="color: white">a</span><span style="color: white">y</span><span
+				style="color: white">,</span><span style="color: white">
+			</span><span style="color: white">a</span><span style="color: white">n</span><span
+				style="color: white">d</span><span style="color: white">
+			</span><span style="color: white">s</span><span style="color: white">e</span><span
+				style="color: white">v</span><span style="color: white">e</span><span style="color: white">r</span><span
+				style="color: white">a</span><span style="color: white">l</span><span style="color: white">
+			</span><span style="color: white">f</span><span style="color: white">r</span><span
+				style="color: white">i</span><span style="color: white">e</span><span style="color: white">n</span><span
+				style="color: white">d</span><span style="color: white">s</span><span style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">e</span><span
+				style="color: white">n</span><span style="color: white">d</span><span style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">o</span><span style="color: white">
+			</span><span style="color: white">l</span><span style="color: white">e</span><span
+				style="color: white">s</span><span style="color: white">s</span><span style="color: white">e</span><span
+				style="color: white">n</span><span style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">h</span><span
+				style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">m</span><span style="color: white">i</span><span
+				style="color: white">s</span><span style="color: white">e</span><span style="color: white">r</span><span
+				style="color: white">y</span><span style="color: white">.</span><span style="color: white">
+			</span><span style="color: white">T</span><span style="color: white">h</span><span
+				style="color: white">i</span><span style="color: white">s</span><span style="color: white">
+			</span><span style="color: white">i</span><span style="color: white">s</span><span style="color: white">
+			</span><span style="color: white">i</span><span style="color: white">n</span><span style="color: white">
+			</span><span style="color: white">n</span><span style="color: white">o</span><span style="color: white">
+			</span><span style="color: white">w</span><span style="color: white">a</span><span
+				style="color: white">y</span><span style="color: white">
+			</span><span style="color: white">a</span><span style="color: white">n</span><span style="color: white">
+			</span><span style="color: white">o</span><span style="color: white">f</span><span
+				style="color: white">f</span><span style="color: white">i</span><span style="color: white">c</span><span
+				style="color: white">i</span><span style="color: white">a</span><span style="color: white">l</span><span
+				style="color: white">
+			</span><span style="color: white">e</span><span style="color: white">v</span><span
+				style="color: white">e</span><span style="color: white">n</span><span style="color: white">t</span><span
+				style="color: white">,</span><span style="color: white">
+			</span><span style="color: white">a</span><span style="color: white">n</span><span
+				style="color: white">d</span><span style="color: white"> </span><span style="color: white">i</span><span
+				style="color: white">s</span><span style="color: white">
+			</span><span style="color: white">b</span><span style="color: white">r</span><span
+				style="color: white">o</span><span style="color: white">u</span><span style="color: white">g</span><span
+				style="color: white">h</span><span style="color: white">t</span><span style="color: white">
+			</span><span style="color: white">t</span><span style="color: white">o</span><span style="color: white">
+			</span><span style="color: white">y</span><span style="color: white">o</span><span
+				style="color: white">u</span><span style="color: white">
+			</span><span style="color: white">b</span><span style="color: white">y</span><span style="color: white">
+			</span><span style="color: white">p</span><span style="color: white">e</span><span
+				style="color: white">o</span><span style="color: white">p</span><span style="color: white">l</span><span
+				style="color: white">e</span><span style="color: white">
+			</span><span style="color: white">f</span><span style="color: white">u</span><span
+				style="color: white">l</span><span style="color: white">l</span><span style="color: white">
+			</span><span style="color: white">o</span><span style="color: white">f</span><span style="color: white">
+			</span><span style="color: white">b</span><span style="color: white">a</span><span
+				style="color: white">d</span><span style="color: white">
+			</span><span style="color: white">i</span><span style="color: white">d</span><span
+				style="color: white">e</span><span style="color: white">a</span><span style="color: white">s</span><span
+				style="color: white">.</span>
 		</p>
 	</div>
 </body>
