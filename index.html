@@ -53,7 +53,7 @@
 		const disappearManifesto = async () => {
 			let visible = [...manifestoElement.children[1].children].filter((x) => x.style.color !== 'white');
 			// there are some off by one errors here
-			while (visible.length > 0) {
+			while (visible.length > 1) {
 				let i = Math.floor(Math.random() * (visible.length - 1));
 				while (i < visible.length) {
 					visible[i].style.color = 'white';
@@ -62,12 +62,16 @@
 				visible = [...manifestoElement.children[1].children].filter((x) => x.style.color !== 'white');
 				await sleep(10);
 			}
+			if (visible.length === 1) {
+				visible[0].style.color = 'white';
+			}
 		}
 
 		const appearManifesto = async () => {
 			let invisible = [...manifestoElement.children[1].children].filter((x) => x.style.color === 'white');
 			// and here
-			while (invisible.length > 0) {
+			// if invisible.length is 1, then Math.floor will always be 0, so it can't exit the loop
+			while (invisible.length > 1) {
 				let i = Math.floor(Math.random() * (invisible.length - 1));
 				while (i < invisible.length) {
 					invisible[i].style.color = 'black';
@@ -75,6 +79,9 @@
 				}
 				invisible = [...manifestoElement.children[1].children].filter((x) => x.style.color === 'white');
 				await sleep(10);
+			}
+			if (invisible.length === 1) {
+				invisible[0].style.color = 'black';
 			}
 		}
 
@@ -105,14 +112,14 @@
 			while (i >= 0) {
 				listChildren[i].style.display = 'none';
 				i -= 1;
-				await sleep(200);
+				await sleep(500);
 			}
 
 			let j = childElements.length - 1;
 			while (j >= 0) {
 				childElements[j].style.display = 'none';
 				j -= 1;
-				await sleep(200);
+				await sleep(500);
 			}
 		}
 
@@ -123,14 +130,14 @@
 			while (i < childElements.length) {
 				childElements[i].style.display = 'block';
 				i += 1;
-				await sleep(200);
+				await sleep(500);
 			}
 			
 			let j = 0;
 			while (j < listChildren.length) {
 				listChildren[j].style.display = 'list-item';
 				j += 1;
-				await sleep(200);
+				await sleep(500);
 			}
 		}
 
@@ -144,7 +151,7 @@
 					manifestoElement.style.display = "block"
 					await appearManifestoHeader();
 					await appearManifesto();
-				} else if (aboveTheFoldElement.style.display === "none" && cycles % 10 === 0) {
+				} else if (aboveTheFoldElement.style.display === "none" && cycles % 20 === 0) {
 					await disappearManifesto();
 					await disapperManifestoHeader();
 					manifestoElement.style.display = "none"
